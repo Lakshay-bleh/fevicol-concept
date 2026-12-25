@@ -42,7 +42,7 @@ for(const m of[wall,floor]){m.receiveShadow=true;m.renderOrder=-5;scene.add(m)}
 const SK=skin(G,WALL);SK.frustumCulled=false;SK.renderOrder=5;scene.add(SK)
 const WA={Y:{value:-1.4},time:{value:0},asp:{value:1}},water=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:WA,vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform float Y,time,asp;varying vec2 q;void main(){float x=q.x*asp,e=Y+.018*sin(x*5.+time*2.1)+.012*sin(x*11.-time*3.),d=e-q.y;if(d<0.)discard;
- float l=smoothstep(.014,.008,d),r=.5+.5*sin(x*6.+q.y*3.+sin(q.y*7.+time)*.9+time*.7);vec2 c=vec2(x*5.,q.y*5.-time*1.1);vec2 i=floor(c);float k=fract(sin(dot(i,vec2(41.3,17.7)))*4375.5);float b=length(fract(c)-.5-vec2(sin(k*40.+time)*.2,0));float R=.05+.09*k;float u=k>.74?smoothstep(.03,0.,abs(b-R)):0.;
+ float l=smoothstep(.014,.008,d),r=.5+.5*sin(x*6.+q.y*3.+sin(q.y*7.+time)*.9+time*.7);float cl=floor(x*5.);vec2 c=vec2(x*5.,q.y*5.-time*(.8+.6*fract(sin(cl*12.9)*437.5))+cl*3.7);vec2 i=floor(c);float k=fract(sin(dot(i,vec2(41.3,17.7)))*4375.5);float b=length(fract(c)-.5-vec2(sin(k*40.+time)*.2,0));float R=.05+.09*k;float u=k>.74?smoothstep(.03,0.,abs(b-R)):0.;
  vec3 o=mix(vec3(.05,.36,.62),vec3(.12,.62,.8),smoothstep(1.2,0.,d));o=mix(o,vec3(1.),max(l*.85,u*.7*step(.2,d))+r*r*r*.09*smoothstep(.9,.1,d));gl_FragColor=linearToOutputTexel(vec4(o,1.));gl_FragColor.a=max(.46,max(l,u*.8));}`}))
 water.frustumCulled=false;water.renderOrder=9;water.visible=false;scene.add(water)
 
@@ -52,9 +52,9 @@ const rnd=(a=1,b=0)=>b+Math.random()*(a-b)
 function body(k){const m=new T.Mesh(geo(k),mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return{k,m,par:null,piv:V(),rest:new T.Matrix4(),D:new T.Matrix4(),th:V(),om:V(),kk:rnd(95,55),cc:rnd(3,2),str:[],dabs:[],on:0,spin:rnd(6),lv:1}}
 function join(b,wp,seed=Math.random){ // glue between b and whatever it touches, around the rest-space point wp
   b.piv.copy(wp);const near=(o,M,n)=>o.map(p=>v1.copy(p).applyMatrix4(M).clone()).sort((x,y)=>x.distanceToSquared(wp)-y.distanceToSquared(wp)).slice(0,n)
-  const B=near(b.m.geometry.pts,b.rest,34),A=b.par?near(b.par.m.geometry.pts,b.par.rest,34):Array.from({length:20},()=>b.onWall?V(wp.x+(seed()-.5)*1.5,Math.max(.05,wp.y+(seed()-.5)*1.5),WZ+.03):V(wp.x+(seed()-.5)*1.7,.02,wp.z+(seed()-.5)*1.2))
-  b.str=[];for(let i=0;i<5;i++){const a=A[(seed()*A.length)|0],c=B[(seed()*B.length)|0];if(a.distanceTo(c)<2.2)b.str.push({a,b:c,m:null,v:V(),sag:.08+seed()*.22,r:.05+seed()*.05})}
-  b.dabs=Array.from({length:5},(_,i)=>({p:V((seed()-.5)*.34,(seed()-.5)*.24,(seed()-.5)*.3+.05).add(wp),r:.15+seed()*.13}))
+  const B=near(b.m.geometry.pts,b.rest,46),A=b.par?near(b.par.m.geometry.pts,b.par.rest,34):Array.from({length:20},()=>b.onWall?V(wp.x+(seed()-.5)*1.5,Math.max(.05,wp.y+(seed()-.5)*1.5),WZ+.03):V(wp.x+(seed()-.5)*1.7,.02,wp.z+(seed()-.5)*1.2))
+  b.str=[];for(let i=0;i<8;i++){const a=A[(seed()*A.length)|0],c=B[(seed()*B.length)|0];if(a.distanceTo(c)<2.2)b.str.push({a,b:c,m:null,v:V(),sag:.08+seed()*.22,r:.028+seed()**2*.05})}
+  b.dabs=Array.from({length:5},(_,i)=>({p:V((seed()-.5)*.34,(seed()-.5)*.24,(seed()-.5)*.3+.05).add(wp),r:.1+seed()*.1}))
   b.drip={p:wp.clone().add(V((seed()-.5)*.3,-.08,.16)),l:.3+seed()*.55,x:.12+seed()*.12}
 }
 const TW=[ // kind, parent, touch point on parent, touch point on itself, turn, lands at
@@ -83,14 +83,15 @@ function land(b,o,at,where){b.par=o;b.onWall=where=='wall';b.age=9;b.rest.compos
   b.t=null;b.born=now;join(b,c);for(let q=b,n=0;q&&n<6;q=q.par,n++)q.om.add(V(rnd(1,-1),rnd(.6,-.6),-b.vel.x*.09).multiplyScalar(1/(n*.6+1)));mess.push(b);say(mess.length==1?'Stuck. Throw another.':`${mess.length} things, one thing.`)}
 function fly(b,dt){b.age+=dt;b.vel.y-=13*dt;b.p.addScaledVector(b.vel,dt);const wl=b.w.length();if(wl>.01)b.q.premultiply(q1.setFromAxisAngle(v1.copy(b.w).divideScalar(wl),wl*dt));b.rest.compose(b.p,b.q,ONE);b.D.identity()
   const pts=b.m.geometry.pts,R=b.m.geometry.boundingSphere.radius;b.wp??=pts.map(()=>V());let lo=null,back=null;for(let i=0;i<pts.length;i++){const p=b.wp[i].copy(pts[i]).applyMatrix4(b.rest);if(p.y<.03&&(!lo||p.y<lo.y))lo=p;if(p.z<WZ+.06&&(!back||p.z<back.z))back=p}
+  if(lo&&b.p.z>.7){b.p.y-=lo.y-.03;b.vel.y=Math.max(b.vel.y,.4);lo=null} // still on its way in: skim, don't land at the visitor's feet
   for(const o of mess){const g=o.m.geometry;v2.setFromMatrixPosition(o.m.matrix);if(v2.distanceTo(b.p)>R+g.boundingSphere.radius)continue
     o.wc??=g.pts.map(()=>V());for(let i=0;i<g.pts.length;i++)o.wc[i].copy(g.pts[i]).applyMatrix4(o.m.matrix)
     for(const p of b.wp){if(p.distanceTo(v2)>g.boundingSphere.radius+.2)continue;for(const q of o.wc)if(p.distanceToSquared(q)<.03)return land(b,o,p.clone().add(q).multiplyScalar(.5),'thing'),true}}
   if(lo){b.p.y-=lo.y-.01;return land(b,null,V(lo.x,.02,lo.z),'floor'),true}
   if(back){b.p.z+=WZ-back.z+.02;return land(b,null,V(back.x,back.y,WZ+.05),'wall'),true}
   if(b.age>3||Math.abs(b.p.x-TX)>14){scene.remove(b.m);return true}}
-const say=t=>{$('#hint').textContent=t}
-function seedMess(){const b=body('stool');b.toy=1;b.on=1;b.m.visible=true;b.p=V(TX+.5,.56,-.2);b.q=new T.Quaternion().setFromEuler(new T.Euler(0,.5,0));b.vel=V();land(b,null,V(TX+.4,.02,.2),'floor');say('Pick a thing. Click where it should live.')}
+const say=t=>{$('#hint').textContent=coarse?t.replace('Click','Tap'):t}
+function seedMess(){const b=body('stool');b.toy=1;b.on=1;b.m.visible=true;b.p=V(TX+.5,.56,-.2);b.q=new T.Quaternion().setFromEuler(new T.Euler(0,.5,0));b.vel=V();land(b,null,V(TX+.4,.02,.2),'floor');const put=(k,p,e,o,c,wh)=>{const n=body(k);n.toy=n.on=1;n.m.visible=true;n.p=p;n.q=new T.Quaternion().setFromEuler(new T.Euler(...e));n.vel=V();n.rest.compose(n.p,n.q,ONE);land(n,o,c,wh);return n};put('matka',V(TX+.55,1.8,-.2),[.1,0,-.16],b,V(TX+.5,1.13,-.1),'thing');if(!tall)put('chair',V(TX+3,3.1,WZ+1.2),[PI/2-.1,.5,.2],null,V(TX+3,3.1,WZ+.05),'wall');say('Pick a thing. Click where it should live.')}
 $$('.kinds button').forEach(b=>b.onclick=e=>{kind=b.dataset.k;$$('.kinds button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(!e.detail)throwIt(V(TX+rnd(2,-2),rnd(3,1),-.3))})
 $('#clear').onclick=()=>{mess.concat(flying).forEach(b=>scene.remove(b.m));mess.length=flying.length=0;seedMess();say('Scraped. It took a week.')}
 $('#save').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');hideThreads=true;frame(performance.now(),true);const W=c.width=gl.domElement.width,H=gl.domElement.height,b=Math.max(44,Math.round(W*.034));c.height=H+b;x.drawImage(gl.domElement,0,0);hideThreads=false;x.fillStyle='#1b0d13';x.fillRect(0,H,W,b);x.fillStyle='#fff';let f=b*.44;const t='Unofficial concept by Lakshay Jain, not affiliated with Fevicol or Pidilite';do x.font=`700 ${f}px Baloo`;while(x.measureText(t).width>W*.94&&(f-=1)>8);x.textBaseline='middle';x.fillText(t,W*.03,H+b*.53)
@@ -114,39 +115,40 @@ const K=[ // s, look at, azimuth, elevation, fit w,h, shift | upright phone: loo
  [5.6,.2,9.1,0,-14,2,10.6,8.4,.17,-.03, 8.6,6.6,12.6,0,-.13],
  [6.2,.2,6.05,0,-4,3,9,14.2,.17,-.055,  6.05,6.8,18.2,0,-.135],
  [8.0,.2,6.05,0,9,3,9,14.2,.17,-.055,   6.05,6.8,18.2,0,-.135],
- [8.5,TX,2.3,0,0,5,9,6.2,.03,-.02,    2.7,5.4,9.5,0,.01],
- [9.55,TX,2.3,0,0,5,9,6.2,.03,-.02,   2.7,5.4,9.5,0,.01],
+ [8.5,TX,2.3,0,0,5,9,6.4,.05,-.07,    2.7,5.2,9.6,0,-.05],
+ [9.55,TX,2.3,0,0,5,9,6.4,.05,-.07,   2.7,5.2,9.6,0,-.05],
  [10,TX+30,2.3,0,0,5,9,6.2,0,0,       2.7,5.4,9.5,0,0]]
 const cs={t:V(),d:20},ck=Array(9)
-function camera(s){let i=0;while(i<K.length-2&&K[i+1][0]<s)i++;const a=K[i],b=K[i+1],t=ss(a[0],b[0],s),L=j=>lerp(a[j],b[j],t),fw=tall?L(11):L(6),fh=tall?L(12):L(7),d=Math.max(fh/2/TAN,fw/2/TAN/asp),az=(L(4)+px*3)*PI/180,el=(L(5)-py*1.2)*PI/180
+function camera(s){let i=0;while(i<K.length-2&&K[i+1][0]<s)i++;const a=K[i],b=K[i+1],t=ss(a[0],b[0],s),L=j=>lerp(a[j],b[j],t),fw=tall?L(11):L(6),fh=tall?L(12):L(7),sq=squat?ss(8.1,8.5,s):0,d=(1+sq*.14)*Math.max(fh/2/TAN,fw/2/TAN/asp),az=(L(4)+px*3)*PI/180,el=(L(5)-py*1.2)*PI/180
   cs.t.set(L(1),tall?L(10):L(2),L(3));cs.d=d;cam.position.set(cs.t.x+Math.sin(az)*Math.cos(el)*d,cs.t.y+Math.sin(el)*d,cs.t.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(cs.t)
-  cam.setViewOffset(w,h,-(tall?L(13):L(8))*w,(tall?L(14):L(9))*h,w,h);cam.updateMatrixWorld()
-  Z=d*.62;hH=Z*TAN;hW=hH*asp;ox=(tall?L(13):L(8))*2*hW;oy=(tall?L(14):L(9))*2*hH
+  cam.setViewOffset(w,h,-(tall?L(13):L(8))*w,((tall?L(14):L(9))-sq*.045)*h,w,h);cam.updateMatrixWorld()
+  Z=d*.62;hH=Z*TAN;hW=hH*asp;ox=(tall?L(13):L(8))*2*hW;oy=((tall?L(14):L(9))-sq*.045)*2*hH
   sun.position.set(cs.t.x-5,cs.t.y+8,cs.t.z+9);sun.target.position.copy(cs.t);const r=Math.max(fw/2*1.3,fh/2*1.15,d*TAN*Math.min(asp,1.9)*.9);if(Math.abs(r-sc)>.05){sc=r;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.5,far:50});sun.shadow.camera.updateProjectionMatrix()}}
 let Z=10,hH=1,hW=1,ox=0,oy=0,sc=0,px=0,py=0
 const X=x=>(x/w*2-1)*hW-ox,Y=y=>(1-y/h*2)*hH-oy,U=n=>n/h*2*hH // screen pixels -> letter plane
 
 /* ---------- the big words ---------- */
-const mk=t=>[...t].filter(c=>c!=' ').map(c=>new Letter(G,c)),words=[{sets:[['LET GO'],['LET','GO']],in:-9,out:.5},{sets:[['NO']],in:1.16,out:2.0},{sets:[['FINE,GO'],['FINE,','GO']],in:9.86,out:99}]
+const mk=t=>[...t].filter(c=>c!=' ').map(c=>new Letter(G,c)),words=[{sets:[['LET GO'],['LET','GO']],in:-9,out:.5},{sets:[['NO']],in:1.16,out:2.0},{sets:[['FINE, GO'],['FINE,','GO']],in:9.86,out:99}]
 words.forEach(o=>{o.L=mk(o.sets[0][0]);o.L.forEach((l,i)=>{l.i=i;l.sn=[]});o.gap=o.sets.length>1})
 function layout(){const top=$('.top').getBoundingClientRect().bottom+(squat?0:6),bot=h-(squat?44:tall?92:78),gut=Math.max(tall?14:26,w*.03)
   for(const o of words){let best=null;for(const set of o.sets){const rows=set.map((r,ri)=>{let x=0,L=[];[...r].forEach(c=>{if(c==' '){x+=.3;return}const l=o.L.find(l=>l.ch==c&&!L.some(q=>q.l==l)&&!l.took);l.took=1;const g=l.g;L.push({l,x:x+(g.W/2-g.P)/g.F,y:(g.up+g.P-g.H/2)/g.F});x+=g.w/g.F+.05});return{L,w:x-.05}});o.L.forEach(l=>l.took=0)
-      const cap=o.L[0].g.up/o.L[0].g.F,last=rows.at(-1),dot=.44,lw=rows.map((r,i)=>r.w+(i==rows.length-1?dot+.06:0)),W=Math.max(...lw),H=rows.length*cap+(rows.length-1)*.1+.12,F=Math.min((w-gut*2)/W,(bot-top)/H,h*.95);if(!best||F>best.F*1.02)best={F,rows,lw,cap,H}}
-    const{F,rows,lw,cap,H}=best,cy=(top+bot)/2,y0=cy-(H-.12)*F/2;o.F=F;rows.forEach((r,i)=>{const x0=(w-lw[i]*F)/2,base=y0+(cap+i*(cap+.1))*F;r.L.forEach(q=>{q.l.sx=x0+q.x*F;q.l.sy=base-q.y*F;q.l.foot=base});if(i==rows.length-1)o.dot={x:x0+(r.w+.06+.2)*F,y:base-.2*F,r:.215*F}})}}
+      const cap=o.L[0].g.up/o.L[0].g.F,last=rows.at(-1),dot=.52,lw=rows.map((r,i)=>r.w+(i==rows.length-1?dot+.06:0)),W=Math.max(...lw),H=rows.length*cap+(rows.length-1)*.1+.12,F=Math.min((w-gut*2)/W,(bot-top)/H,h*.95);if(!best||F>best.F*1.02)best={F,rows,lw,cap,H}}
+    const{F,rows,lw,cap,H}=best,cy=(top+bot)/2,y0=cy-(H-.12)*F/2;o.F=F;rows.forEach((r,i)=>{const x0=(w-lw[i]*F)/2,base=y0+(cap+i*(cap+.1))*F;r.L.forEach(q=>{q.l.sx=x0+q.x*F;q.l.sy=base-q.y*F;q.l.foot=base});if(i==rows.length-1)o.dot={x:x0+(r.w+.06+.25)*F,y:base-.23*F,r:.25*F}})}}
 
 /* ---------- strings that follow the cursor ---------- */
 let ptr={x:0,y:0,on:false,t:-9,px:0,py:0},threads=[],hideThreads=false
 const pv=V()
 function hang(b,a,m,v,sag,dt){v3.copy(a).add(b).multiplyScalar(.5);v3.y-=sag;if(!m)return v3.clone();v.addScaledVector(v4.copy(v3).sub(m),dt*150).multiplyScalar(Math.exp(-dt*7));m.addScaledVector(v,dt);return m}
 function cursor(dt){if(hideThreads)return;const live=ptr.on&&now-ptr.t<2.6&&scrollY<spacer.offsetHeight-h*1.02;pv.set(X(ptr.x),Y(ptr.y),-Z);const u=hH
-  if(live&&Math.hypot(ptr.x-ptr.px,ptr.y-ptr.py)>h*.11){ptr.px=ptr.x;ptr.py=ptr.y;let L=null,dl=1e9;for(const l of active)if(l.k>.5){const d=Math.hypot(l.p.x-pv.x,l.p.y-pv.y);if(d<dl){dl=d;L=l}}
+  if(live&&!drag.on&&!ptr.ui&&Math.hypot(ptr.x-ptr.px,ptr.y-ptr.py)>h*.11){ptr.px=ptr.x;ptr.py=ptr.y;let L=null,dl=1e9;for(const l of active)if(l.k>.5){const d=Math.hypot(l.p.x-pv.x,l.p.y-pv.y);if(d<dl){dl=d;L=l}}
     const st=L&&dl<L.k*.5?L:null;threads.push({l:st,a:st?pv.clone().sub(st.p):pv.clone(),z:-Z,m:null,v:V(),t:now,r:u*rnd(.02,.012),sn:0});if(threads.length>7)threads[0].sn||(threads[0].sn=now,threads[0].e=pv.clone())}
   for(const t of threads){const A=t.l?v1.copy(t.l.p).add(t.a):v1.copy(t.a).multiplyScalar(Z/-t.z);A.z=-Z;const a=A.clone(),e=t.sn?t.e:pv,len=a.distanceTo(e);t.m=hang(e,a,t.m,t.v,u*.05+len*.12,Math.min(dt,.03))
-    if(!t.sn&&(len>u*1.05||now-t.t>3||!live)){t.sn=now;t.e=pv.clone()}
+    if(!t.sn&&(len>u*1.05||now-t.t>3||!live||ptr.ui||drag.on||t.l&&!active.includes(t.l))){t.sn=now;t.e=pv.clone()}
     if(t.sn){const k=(now-t.sn)/.38;if(k>=1){t.dead=1;continue}const c=.5*(1-k*k);G.string(a,e,t.m,t.r*2,t.r*2,.45,0,c,5,t.r*1.2*(1-k));if(live)G.string(a,e,t.m,t.r*2,t.r*2,.45,1-c,1,5,t.r*1.2*(1-k))}
     else{G.string(a,e,t.m,t.r*2.6,t.r*2,clamp(.5-len/u*.35,.12,.5));if(t.l)t.l.pull=pv}
     if(!t.l&&!t.sn)G.ball(a,t.r*2.4)}
-  threads=threads.filter(t=>!t.dead);if(live)G.ball(pv,u*.042)}
+  threads=threads.filter(t=>!t.dead);if(live&&!ptr.ui)G.ball(pv,u*.042);
+  if(drag.on&&drag.b){const a=v1.copy(drag.l).applyMatrix4(drag.b.D).applyMatrix4(cam.matrixWorldInverse).clone(),e=pv.clone().multiplyScalar(-a.z/Z);drag.m=hang(e,a,drag.m,drag.v,.1,Math.min(dt,.03));const k=-a.z/Z*u,l=a.distanceTo(e)/k;G.string(a,e,drag.m,k*.045,k*.04,clamp(.6-l*.4,.15,.6));G.ball(a,k*.05);G.ball(e,k*.045)}}
 
 /* ---------- the blob ---------- */
 const blob={p:V(0,0,-10),v:V(),r:1,init:false},bt=V(),active=[]
@@ -169,7 +171,7 @@ function drawBlob(s,dt,jump){blobAt(s,want);const p=blob.p;if(jump||!blob.init){
 function drawWords(s,dt,jump){active.length=0;const f=Math.min(dt,.033)
   words.forEach((o,wi)=>{const vis=s>o.in-.02&&s<o.out+.55;o.L.forEach((l,i)=>{l.m.visible=vis;if(!vis){l.init=false;return}
     const born=o.in<0?1:ss(o.in+i*.045,o.in+.2+i*.045,s),gone=o.out>50?0:ss(o.out+i*.05,o.out+.17+i*.05,s),k0=U(o.F),rx=X(l.sx),ry=Y(l.sy)
-    let tx=rx,ty=ry;if(wi==0){const u=ss(.04,.52,s);ty+=u*k0*(.16+.09*Math.sin(i*2.1+1));tx+=u*k0*.05*Math.sin(i*3)}
+    let tx=rx,ty=ry;if(wi==0){const u=ss(.04,.52,s);ty+=u*k0*(.11+.08*Math.sin(i*2.1+1));tx+=u*k0*.05*Math.sin(i*3)}
     const k=k0*born*(1-gone);tx=lerp(blob.p.x,lerp(tx,blob.p.x,gone),born);ty=lerp(blob.p.y,lerp(ty,blob.p.y,gone),born)
     if(l.pull){tx+=clamp((l.pull.x-l.p.x)*.22,-k0*.12,k0*.12);ty+=clamp((l.pull.y-l.p.y)*.22,-k0*.12,k0*.12);l.pull=null}
     if(jump||!l.init){l.p.set(tx,ty,-Z);l.v.set(0,0,0);l.k=k;l.init=true}
@@ -210,15 +212,15 @@ function curtain(s){let i=WIPE.findIndex(q=>s<q[1]);if(i<0)i=WIPE.length-1;const
     if(j%3==1){const l=H*(.16+.34*Math.abs(Math.sin(j*7.3)))*Math.sin(Math.min(t*2.2,1)*PI/2);a1.set(vx,vy,z);b1.set(vx+H*.01,vy-l,z);m1.set(vx,vy-l*.5,z);G.string(a1,b1,m1,H*.085,H*.045,.42,0,1,5);b1.y-=H*.02;G.ball(b1,H*.045)}}}
 
 /* ---------- input ---------- */
-addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=now;if(!ptr.on){ptr.on=true;ptr.px=ptr.x;ptr.py=ptr.y}if(drag.on&&e.pointerId==drag.id){const k=2.4/Math.min(w,900);drag.mv=Math.max(drag.mv,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));drag.bx=clamp((e.clientX-drag.x)*k,-1.2,1.2);drag.bz=clamp((e.clientY-drag.y)*k,-1,1)
+addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=now;ptr.ui=e.target.id!='gl';if(!ptr.on){ptr.on=true;ptr.px=ptr.x;ptr.py=ptr.y}if(drag.on&&e.pointerId==drag.id){const k=2.4/Math.min(w,900);drag.mv=Math.max(drag.mv,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));drag.bx=clamp((e.clientX-drag.x)*k,-1.2,1.2);drag.bz=clamp((e.clientY-drag.y)*k,-1,1)
    const g=Math.sign(e.movementX);if(Math.abs(drag.bx)>.35&&g&&g!=drag.dir){drag.dir=g;if(now-(drag.ct||0)>.12){drag.ct=now;bump()}}}},{passive:true})
 document.addEventListener('pointerleave',()=>ptr.on=false)
 const bump=()=>{if(S>5.9&&S<8){$('#shakes').textContent=++shakes}}
 const grab=s=>s>2.6&&s<8.05||s>8.45&&s<9.55
-$('#gl').addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button)return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=now;ptr.on=true;if(!grab(S))return;if(e.pointerType=='mouse')e.preventDefault();Object.assign(drag,{on:true,id:e.pointerId,x:e.clientX,y:e.clientY,mv:0,dir:0});root.classList.add('grab');try{$('#gl').setPointerCapture(e.pointerId)}catch(x){}})
+$('#gl').addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button)return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=now;ptr.on=true;if(!grab(S))return;if(e.pointerType=='mouse')e.preventDefault();Object.assign(drag,{on:true,id:e.pointerId,x:e.clientX,y:e.clientY,mv:0,dir:0,b:null,m:null,v:V()});{const f=aim(e.clientX,e.clientY,true);let d=9;for(const b of S<8.2?tower:mess){if(!b.m.visible)continue;for(const p of b.m.geometry.pts){v1.copy(p).applyMatrix4(b.m.matrix);const q=Math.hypot(v1.x-f.x,v1.y-f.y);if(q<d){d=q;drag.b=b;drag.l=v1.clone().applyMatrix4(mA.copy(b.D).invert())}}}if(d>2.5)drag.b=null}root.classList.add('grab');try{$('#gl').setPointerCapture(e.pointerId)}catch(x){}})
 const drop=(e,ok)=>{if(!drag.on||e.pointerId!=drag.id)return;drag.on=false;root.classList.remove('grab');if(Math.abs(drag.bx)>.2)bump();drag.bx=drag.bz=0;if(ok&&drag.mv<9&&S>8.45&&S<9.55)throwIt(aim(e.clientX,e.clientY))}
 addEventListener('pointerup',e=>drop(e,true));addEventListener('pointercancel',e=>drop(e,false))
-const ray=new T.Raycaster();function aim(x,y){ray.setFromCamera(new T.Vector2(x/w*2-1,1-y/h*2),cam);const o=ray.ray.origin,d=ray.ray.direction,t=(-.2-o.z)/d.z;const p=o.clone().addScaledVector(d,t);p.y=Math.max(.3,p.y);return p}
+const ray=new T.Raycaster();function aim(x,y,raw){if(!raw){y=clamp(y,h*.2,h*.86);if(!tall&&y<h*.5)x=Math.max(x,w*.3);if(tall)y=Math.max(y,h*.36);x=clamp(x,w*.08,w*.92)}ray.setFromCamera(new T.Vector2(x/w*2-1,1-y/h*2),cam);const o=ray.ray.origin,d=ray.ray.direction,t=(-.2-o.z)/d.z;const p=o.clone().addScaledVector(d,t);if(!raw)p.y=Math.max(.5,p.y);return p}
 // buttons lean after the pointer, then let go
 $$('.cap button').forEach(b=>{let x=0,y=0,vx=0,vy=0,tx=0,ty=0,run=0;const step=()=>{vx=(vx+(tx-x)*.16)*.8;vy=(vy+(ty-y)*.16)*.8;x+=vx;y+=vy;b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;if(tx||ty||Math.abs(vx)+Math.abs(vy)+Math.abs(x)>.1)requestAnimationFrame(step);else{run=0;b.style.transform=''}}
   b.addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const r=b.getBoundingClientRect();tx=clamp((e.clientX-r.left+x-r.width/2)*.28,-14,14);ty=clamp((e.clientY-r.top+y-r.height/2)*.3,-8,8);if(!run){run=1;step()}});b.addEventListener('pointerleave',()=>tx=ty=0)})
@@ -247,7 +249,7 @@ for(const m of[wall,floor,...tower.map(b=>b.m)])m.visible=true;gl.compile(scene,
 if(location.hash){const a=$(`[data-s][href="${location.hash}"]`);if(a)goTo(+a.dataset.s)}
 requestAnimationFrame(frame)
 window.__go=goTo
-window.__d={set:goTo,beats:()=>[0,1.65,3,3.8,4.65,5.55,6.5,7.5,9,END],throwAt:(k,x,y)=>{kind=k;throwIt(aim(x,y))},mode:setMode,kick:x=>tower.forEach(b=>b.om.z+=x),n:()=>mess.length,
+window.__d={hide:v=>hideThreads=v,set:goTo,beats:()=>[0,1.65,3,3.8,4.65,5.55,6.5,7.5,9,END],throwAt:(k,x,y)=>{kind=k;throwIt(aim(x,y))},mode:setMode,kick:x=>tower.forEach(b=>b.om.z+=x),n:()=>mess.length,
  bounds(){const box=(n,pts)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of pts){const x=(p.x+1)/2*w,y=(1-p.y)/2*h;a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);d=Math.max(d,y)}return[n,a,b,c,d]}
   return{nav:$('.top').getBoundingClientRect().bottom,title:active.map(l=>{const a=l.g.w/l.g.F/2*l.k,b=(l.g.up+l.g.dn)/l.g.F/2*l.k;return box(l.ch,[[-1,-1],[1,1]].map(q=>V(l.p.x+q[0]*a,l.p.y+q[1]*b,-Z).applyMatrix4(cam.projectionMatrix)))}).concat(active.length?[box('dot',[[-1,-1],[1,1]].map(q=>V(blob.p.x+q[0]*blob.r,blob.p.y+q[1]*blob.r,blob.p.z).applyMatrix4(cam.projectionMatrix)))]:[]),
    things:tower.concat(mess).filter(b=>b.m.visible&&(b.toy||b.u>=1)).map(b=>box(b.k,b.m.geometry.pts.map(p=>p.clone().applyMatrix4(b.m.matrix).project(cam))))}}}

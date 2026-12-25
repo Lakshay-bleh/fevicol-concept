@@ -1,6 +1,6 @@
 /* Original procedural objects. Each comes back as one mesh, standing on y=0 and centred, painted with vertex colours. */
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const PI=Math.PI,V=(...a)=>new T.Vector3(...a)
 const paint=(g,c,m=0)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,k=new T.Color(c),a=new Float32Array(n*3),b=new Float32Array(n).fill(m);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.setAttribute('metal',new T.BufferAttribute(b,1));return g}
@@ -26,7 +26,7 @@ const MAKE={
  stool(){const g=[lathe([[0.001,.95],[.5,.95],[.56,.98],[.56,1.06],[.5,1.1],[.001,1.1]],'#e8447c')],c='#7a4526';for(let i=0;i<4;i++){const a=PI/4+i*PI/2,x=Math.cos(a),z=Math.sin(a);g.push(rod(V(x*.56,0,z*.56),V(x*.38,.97,z*.38),.05,c,0,.06))}g.push(ring(.46,.028,0,0,0,c).rotateX(PI/2).translate(0,.4,0));return g},
  bucket(){const m='#c3c9cc',p=[[.001,.05],[.4,.05],[.41,0],[.44,.01],[.45,.08],[.62,.92],[.67,.94],[.66,.99],[.6,.97],[.43,.1],[.001,.08]];return[lathe(p,m,.75),ring(.52,.018,0,0,0,m,.75).rotateX(PI/2).translate(0,.4,0),ring(.585,.018,0,0,0,m,.75).rotateX(PI/2).translate(0,.72,0),curve([[-.65,.9,0],[-.6,1.25,.1],[0,1.56,.18],[.6,1.25,.1],[.65,.9,0]],.028,'#8d979c',.8,30)]},
  umbrella(){const g=[],n=8,R=1.35,cols=['#e8447c','#fff1dc'];for(let i=0;i<n;i++){const a0=i/n*PI*2,a1=(i+1)/n*PI*2,P=[],K=6,M=5,pt=(u,v)=>{const a=a0+(a1-a0)*u,dip=1-.13*Math.sin(u*PI)*v,r=Math.sin(v*1.25)/Math.sin(1.25)*R*dip;return[Math.cos(a)*r,1.95+.78*(Math.cos(v*1.25)-Math.cos(1.25))/(1-Math.cos(1.25)),Math.sin(a)*r]};for(let k=0;k<K;k++)for(let j=0;j<M;j++){const a=pt(j/M,k/K),b=pt((j+1)/M,k/K),c=pt(j/M,(k+1)/K),d=pt((j+1)/M,(k+1)/K);P.push(...a,...b,...c,...b,...d,...c)}
-   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.computeVertexNormals();q.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.push(paint(q,cols[i%2]))}
+   let q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q=mergeVertices(q);q.computeVertexNormals();q.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(q.attributes.position.count*2),2));g.push(paint(q,cols[i%2]))}
   g.push(rod(V(0,.3,0),V(0,2.95,0),.03,'#3b2a20'),curve([[0,.32,0],[0,.1,0],[.14,-.02,0],[.28,.1,0],[.28,.2,0]],.045,'#7a4526'));return g},
  fan(){const w='#f7efe0',b='#7a4a2c',g=[lathe([[.001,0],[.3,.02],[.42,.12],[.42,.3],[.3,.4],[.001,.42]],b),lathe([[.001,.42],[.05,.42],[.05,1.0],[.16,1.04],[.2,1.2],[.001,1.2]],b),ring(.42,.025,0,0,0,'#d9b45a',.7).rotateX(PI/2).translate(0,.21,0)];for(let i=0;i<3;i++){const s=new T.Shape();s.moveTo(.4,-.1);s.lineTo(.75,-.2);s.quadraticCurveTo(1.8,-.24,1.86,0);s.quadraticCurveTo(1.8,.2,.75,.14);s.lineTo(.4,.1);const q=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false,curveSegments:8}).rotateX(-PI/2+.16).translate(0,.2,0).rotateY(i*PI*2/3);q.deleteAttribute('uv');q.setAttribute('uv',new T.BufferAttribute(new Float32Array(q.attributes.position.count*2),2));g.push(paint(q,w))}return g},
 }
