@@ -115,14 +115,14 @@ const K=[ // s, look at, azimuth, elevation, fit w,h, shift | upright phone: loo
  [5.6,.2,9.1,0,-14,2,10.6,8.4,.17,-.03, 8.6,6.6,12.6,0,-.13],
  [6.2,.2,6.05,0,-4,3,9,14.2,.17,-.055,  6.05,6.8,18.2,0,-.135],
  [8.0,.2,6.05,0,9,3,9,14.2,.17,-.055,   6.05,6.8,18.2,0,-.135],
- [8.5,TX,2.3,0,0,5,9,6.9,.05,-.105,    2.7,5.2,9.6,0,-.05],
- [9.55,TX,2.3,0,0,5,9,6.9,.05,-.105,   2.7,5.2,9.6,0,-.05],
+ [8.5,TX,2.3,0,0,5,9,6.9,.05,.035,    2.7,5.2,9.6,0,-.05],
+ [9.55,TX,2.3,0,0,5,9,6.9,.05,.035,   2.7,5.2,9.6,0,-.05],
  [10,TX+30,2.3,0,0,5,9,6.2,0,0,       2.7,5.4,9.5,0,0]]
 const cs={t:V(),d:20},ck=Array(9)
 function camera(s){let i=0;while(i<K.length-2&&K[i+1][0]<s)i++;const a=K[i],b=K[i+1],t=ss(a[0],b[0],s),L=j=>lerp(a[j],b[j],t),fw=tall?L(11):L(6),fh=tall?L(12):L(7),sq=squat?ss(8.1,8.5,s):0,d=(1+sq*.14)*Math.max(fh/2/TAN,fw/2/TAN/asp),az=(L(4)+px*3)*PI/180,el=(L(5)-py*1.2)*PI/180
   cs.t.set(L(1),tall?L(10):L(2),L(3));cs.d=d;cam.position.set(cs.t.x+Math.sin(az)*Math.cos(el)*d,cs.t.y+Math.sin(el)*d,cs.t.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(cs.t)
-  cam.setViewOffset(w,h,-(tall?L(13):L(8))*w,((tall?L(14):L(9))-sq*.045)*h,w,h);cam.updateMatrixWorld()
-  Z=d*.62;hH=Z*TAN;hW=hH*asp;ox=(tall?L(13):L(8))*2*hW;oy=((tall?L(14):L(9))-sq*.045)*2*hH
+  cam.setViewOffset(w,h,-(tall?L(13):L(8))*w,((tall?L(14):L(9))+sq*.06)*h,w,h);cam.updateMatrixWorld()
+  Z=d*.62;hH=Z*TAN;hW=hH*asp;ox=(tall?L(13):L(8))*2*hW;oy=((tall?L(14):L(9))+sq*.06)*2*hH
   sun.position.set(cs.t.x-5,cs.t.y+8,cs.t.z+9);sun.target.position.copy(cs.t);const r=Math.max(fw/2*1.3,fh/2*1.15,d*TAN*Math.min(asp,1.9)*.9);if(Math.abs(r-sc)>.05){sc=r;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.5,far:50});sun.shadow.camera.updateProjectionMatrix()}}
 let Z=10,hH=1,hW=1,ox=0,oy=0,sc=0,px=0,py=0
 const X=x=>(x/w*2-1)*hW-ox,Y=y=>(1-y/h*2)*hH-oy,U=n=>n/h*2*hH // screen pixels -> letter plane
