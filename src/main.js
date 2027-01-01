@@ -242,7 +242,7 @@ function frame(t,once){
   wall.visible=floor.visible=s>2.2&&s<9.9;gl.shadowMap.autoUpdate=wall.visible
   for(const c of caps){const o=Math.min(ss(c.a,c.a+.1,s),1-ss(c.b-.08,c.b,s));if(Math.abs(o-c.o)>.004||o==0&&c.o!=0||o==1&&c.o!=1){c.o=o;c.e.style.opacity=o.toFixed(3);c.e.style.visibility=o>.02?'visible':'hidden'}}
   gl.setRenderTarget(buf);gl.setClearColor(0,1);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(cpS,cam)
-  if(!once&&nF++>90&&raw<.2){slow=lerp(slow,raw,.03);if(slow>.021&&dpr>.8){dpr=Math.max(.8,dpr*.85);slow=.012;lw=0;fit()}}
+  if(!once&&(nF++>90||t>7000)&&raw<.4){slow=lerp(slow,Math.min(raw,.1),.03);if(slow>.021&&dpr>.8){dpr=Math.max(.8,dpr*(raw>.034?.7:.85));slow=.012;lw=0;fit()}}
   if(nF==2)root.classList.add('go');window.__stat={n:nF,dpr,caps:G.n}}
 fit();addEventListener('resize',fit);tower.forEach(b=>{b.m.matrix_=new T.Matrix4();sway(b,0,0,0);b.m.matrix.copy(b.rest)});seedMess();S=clamp(scrollY/unit,0,END)
 for(const m of[wall,floor,...tower.map(b=>b.m)])m.visible=true;gl.compile(scene,cam)
